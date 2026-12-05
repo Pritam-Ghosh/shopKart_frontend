@@ -1,4 +1,4 @@
-
+"use client"
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -12,8 +12,44 @@ import {
   Truck,
   Sparkles,
 } from "lucide-react";
-
+import { useState } from "react";
+import { api, ENDPOINT } from "../../../lib/api"
 export default function SignupPage() {
+
+
+  const [formData, setFromData] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  })
+  const handleChange = (e) => {
+
+    const { name, value } = e.target
+
+    setFromData((prev) => ({
+      ...prev,
+      [name]: value
+    }))
+  }
+
+  const handleSignup = async (e) => {
+    e.preventDefault()
+    try {
+
+      const resp = await api.post(ENDPOINT.signup, formData)
+
+      if(resp.data.status === "sucess"){
+        
+        console.log(resp.data)
+      }
+
+    } catch (err) {
+      console.log(err.message)
+    }
+  }
+
+
   return (
     <main className="min-h-screen bg-white">
       <div className="grid min-h-screen lg:grid-cols-2">
@@ -119,6 +155,9 @@ export default function SignupPage() {
                   <UserRound size={19} className="text-gray-400" />
                   <input
                     type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
                     placeholder="Enter your full name"
                     className="h-full w-full bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400"
                   />
@@ -133,6 +172,9 @@ export default function SignupPage() {
                   <Mail size={19} className="text-gray-400" />
                   <input
                     type="email"
+                            name="email"
+                    value={formData.email}
+                    onChange={handleChange}
                     placeholder="Enter your email"
                     className="h-full w-full bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400"
                   />
@@ -141,13 +183,16 @@ export default function SignupPage() {
 
               <div>
                 <label className="mb-2 block text-sm font-semibold text-gray-700">
-                  Mobile Number
+          passowrd
                 </label>
                 <div className="flex h-12 items-center gap-3 rounded-xl border border-gray-200 px-4 transition focus-within:border-violet-500 focus-within:ring-2 focus-within:ring-violet-100">
                   <Phone size={19} className="text-gray-400" />
                   <input
-                    type="tel"
-                    placeholder="Enter your mobile number"
+                    type="password"
+                            name="password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    placeholder="Enter your passowrd"
                     className="h-full w-full bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400"
                   />
                 </div>
@@ -155,13 +200,16 @@ export default function SignupPage() {
 
               <div>
                 <label className="mb-2 block text-sm font-semibold text-gray-700">
-                  Password
+                 Confirm Password
                 </label>
                 <div className="flex h-12 items-center gap-3 rounded-xl border border-gray-200 px-4 transition focus-within:border-violet-500 focus-within:ring-2 focus-within:ring-violet-100">
                   <LockKeyhole size={19} className="text-gray-400" />
                   <input
+                             name="confirmPassword"
+                    value={formData.confirmPassword}
+                    onChange={handleChange}
                     type="password"
-                    placeholder="Create a password"
+                    placeholder="write confirm password"
                     className="h-full w-full bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400"
                   />
                 </div>
@@ -180,6 +228,7 @@ export default function SignupPage() {
 
               <button
                 type="submit"
+                onClick={handleSignup}
                 className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-violet-600 text-sm font-bold text-white shadow-lg shadow-violet-200 transition hover:bg-violet-700"
               >
                 Create Account

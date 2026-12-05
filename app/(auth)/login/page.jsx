@@ -1,4 +1,4 @@
-
+"use client"
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -11,8 +11,48 @@ import {
   Truck,
   Headphones,
 } from "lucide-react";
-
+import { useState } from "react";
+import { api, ENDPOINT } from "../../../lib/api"
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 export default function LoginPage() {
+const router = useRouter()
+  const [formData, setFromData] = useState({
+    email: "",
+    password: ""
+  })
+
+
+
+  const handleChange = (e) => {
+
+    const { name, value } = e.target
+
+    setFromData((prev) => ({
+      ...prev,
+      [name]: value
+    }))
+  }
+
+
+
+  const handleLogin = async (e) => {
+    e.preventDefault()
+    try {
+
+      const resp = await api.post(ENDPOINT.login, formData)
+
+      if(resp.data.status === "success"){
+       toast.success("Login successful!");
+router.push("/");
+      }
+      console.log(resp)
+
+    } catch(err) {
+  toast.error(err.response?.data?.message || err.message);
+    }
+  }
+
   return (
     <main className="min-h-screen bg-gray-50">
       <div className="mx-auto grid min-h-screen max-w-7xl grid-cols-1 lg:grid-cols-2">
@@ -101,6 +141,9 @@ export default function LoginPage() {
                   <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={19} />
                   <input
                     id="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
                     type="email"
                     placeholder="you@example.com"
                     className="h-13 w-full rounded-xl border border-gray-200 bg-white pl-12 pr-4 text-sm outline-none transition placeholder:text-gray-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-100"
@@ -124,6 +167,9 @@ export default function LoginPage() {
                   <input
                     id="password"
                     type="password"
+                    name="password"
+                    value={formData.password}
+                    onChange={handleChange}
                     placeholder="Enter your password"
                     className="h-13 w-full rounded-xl border border-gray-200 bg-white pl-12 pr-12 text-sm outline-none transition placeholder:text-gray-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-100"
                   />
@@ -143,7 +189,8 @@ export default function LoginPage() {
               </div>
 
               <button
-                type="submit"
+                onClick={handleLogin}
+
                 className="flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-violet-600 text-sm font-bold text-white shadow-lg shadow-violet-200 transition hover:bg-violet-700"
               >
                 Sign In

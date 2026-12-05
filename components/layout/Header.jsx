@@ -12,6 +12,7 @@ import {
   ArrowRight,
   Package,
 } from "lucide-react";
+import { useState } from "react";
 
 const categories = [
   "Fashion",
@@ -25,6 +26,7 @@ const categories = [
 ];
 
 export default function Header() {
+
   return (
     <header className="w-full bg-white">
 
