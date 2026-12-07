@@ -17,11 +17,55 @@ import {
   Eye,
   EyeOff,
 } from "lucide-react";
+import { api, ENDPOINT } from "../../../lib/api";
+import { toast } from "sonner";
 
 export default function ForgotPasswordPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+const [loading,setLoading] = useState(false)
+  const [formData, setFromData] = useState({
+    email: "",
+    otp: "",
+    password: "",
+    confirmPassword: ""
+  })
+
+  const handleChange = (e) => {
+    const {name, value} = e.target
+    
+    setFromData((prev) => ({
+      ...prev,
+      [name]: value
+
+    }))
+  }
+
+  const handleFoegetPassowrd =async () => {
+    try{
+      setLoading(true)
+      const resp =await api.patch(ENDPOINT.forgetPassword,{  email: formData.email})
+      if(resp.data.status === "success"){
+        toast.success("otp send successfully");
+        setLoading(false)
+      }
+    }catch(err){
+    toast.error(err.response?.data?.message || err.message);
+    }
+  }
+  const handleResetPassowrd =async () => {
+    try{
+      setLoading(true)
+      const resp =await api.patch(ENDPOINT.resetPassword,formData)
+      if(resp.data.status === "success"){
+        toast.success("password change sucessfully");
+        setLoading(false)
+      }
+    }catch(err){
+    toast.error(err.response?.data?.message || err.message);
+    }
+  }
 
   const handleSendResetLink = (e) => {
     e.preventDefault();
@@ -128,6 +172,9 @@ export default function ForgotPasswordPage() {
                   <Mail size={19} className="text-gray-400" />
                   <input
                     type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
                     required
                     placeholder="Enter your registered email"
                     className="h-full w-full bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400"
@@ -137,6 +184,7 @@ export default function ForgotPasswordPage() {
 
               <button
                 type="submit"
+                onClick={handleFoegetPassowrd}
                 className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-violet-600 text-sm font-bold text-white shadow-lg shadow-violet-200 transition hover:bg-violet-700"
               >
                 Send Reset Link
@@ -200,6 +248,9 @@ export default function ForgotPasswordPage() {
                 </label>
                 <input
                   type="text"
+                       name="otp"
+                    value={formData.otp}
+                    onChange={handleChange}
                   inputMode="numeric"
                   maxLength={6}
                   required
@@ -216,13 +267,16 @@ export default function ForgotPasswordPage() {
                   <LockKeyhole size={18} className="shrink-0 text-gray-400" />
                   <input
                     type={showPassword ? "text" : "password"}
+                         name="password"
+                    value={formData.password}
+                    onChange={handleChange}
                     required
-                    minLength={8}
+           
                     placeholder="Enter new password"
                     className="h-full w-full bg-transparent px-3 text-sm outline-none placeholder:text-gray-400"
                   />
                   <button
-                    type="button"
+                    type="button" 
                     onClick={() => setShowPassword(!showPassword)}
                     className="text-gray-400 hover:text-gray-700"
                     aria-label="Toggle password visibility"
@@ -239,9 +293,12 @@ export default function ForgotPasswordPage() {
                 <div className="flex h-12 items-center rounded-xl border border-gray-200 px-4 transition focus-within:border-violet-500 focus-within:ring-2 focus-within:ring-violet-100">
                   <LockKeyhole size={18} className="shrink-0 text-gray-400" />
                   <input
+                                      name="confirmPassword"
+                    value={formData.confirmPassword}
+                    onChange={handleChange}
                     type={showConfirmPassword ? "text" : "password"}
                     required
-                    minLength={8}
+              
                     placeholder="Confirm new password"
                     className="h-full w-full bg-transparent px-3 text-sm outline-none placeholder:text-gray-400"
                   />
@@ -264,6 +321,7 @@ export default function ForgotPasswordPage() {
 
               <button
                 type="submit"
+                onClick={handleResetPassowrd}
                 className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-violet-600 text-sm font-bold text-white shadow-lg shadow-violet-200 transition hover:bg-violet-700"
               >
                 Reset Password

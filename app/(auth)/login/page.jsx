@@ -15,19 +15,21 @@ import { useState } from "react";
 import { api, ENDPOINT } from "../../../lib/api"
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import {userLoggedInDetails} from "../../../redux/slice/UserSlice"
+import { useDispatch } from 'react-redux';
 export default function LoginPage() {
-const router = useRouter()
+
+  const router = useRouter()
   const [formData, setFromData] = useState({
     email: "",
     password: ""
   })
+  const dispatch = useDispatch();
 
 
 
   const handleChange = (e) => {
-
     const { name, value } = e.target
-
     setFromData((prev) => ({
       ...prev,
       [name]: value
@@ -42,14 +44,16 @@ const router = useRouter()
 
       const resp = await api.post(ENDPOINT.login, formData)
 
-      if(resp.data.status === "success"){
-       toast.success("Login successful!");
-router.push("/");
+      if (resp.data.status === "success") {
+        toast.success("Login successful!");
+       const dis =  dispatch(userLoggedInDetails(resp.data.user))
+       console.log("dis: ",dis)
+        router.push("/");
       }
       console.log(resp)
 
-    } catch(err) {
-  toast.error(err.response?.data?.message || err.message);
+    } catch (err) {
+      toast.error(err.response?.data?.message || err.message);
     }
   }
 

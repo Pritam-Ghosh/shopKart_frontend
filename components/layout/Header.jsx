@@ -13,6 +13,7 @@ import {
   Package,
 } from "lucide-react";
 import { useState } from "react";
+import { useSelector } from "react-redux";
 
 const categories = [
   "Fashion",
@@ -26,6 +27,61 @@ const categories = [
 ];
 
 export default function Header() {
+
+  const [location, setLocation] = useState({
+    latitude: null,
+    longitude: null,
+    address: "",
+  });
+  const [loadingLocation, setLoadingLocation] = useState(false);
+const user = useSelector((state)=> state.user)
+  const handleGetLocation = () => {
+    if (!navigator.geolocation) {
+      toast.error("Geolocation is not supported");
+      return;
+    }
+
+    setLoadingLocation(true);
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const { latitude, longitude } = position.coords;
+
+          const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`
+          );
+
+          if (!response.ok) {
+            throw new Error("Unable to fetch address");
+          }
+
+          const data = await response.json();
+
+          setLocation({
+            latitude,
+            longitude,
+            address: data.display_name,
+          });
+
+          toast.success("Location detected successfully");
+        } catch (error) {
+          toast.error(error.message);
+        } finally {
+          setLoadingLocation(false);
+        }
+      },
+      (error) => {
+        toast.error(error.message);
+        setLoadingLocation(false);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0,
+      }
+    );
+  };
 
   return (
     <header className="w-full bg-white">
@@ -57,6 +113,7 @@ export default function Header() {
           <button
             type="button"
             className="hidden shrink-0 items-center gap-2 text-left lg:flex"
+            onClick={handleGetLocation}
           >
             <MapPin size={21} className="text-gray-800" />
             <span>
@@ -64,7 +121,10 @@ export default function Header() {
                 Deliver to
               </span>
               <span className="text-sm font-semibold text-gray-900">
-                Set location
+                {loadingLocation
+                  ? "Detecting location..."
+                  : location.address?.split(",")[0] || "Select Location"}
+
               </span>
             </span>
           </button>
@@ -94,7 +154,7 @@ export default function Header() {
             </div>
           </form>
 
-  
+
           <div className="flex shrink-0 items-center gap-4 sm:gap-6">
 
             <Link
@@ -125,14 +185,15 @@ export default function Header() {
             </Link>
 
             <Link
-              href="/login"
+              href="/profile"
               className="hidden items-center gap-2 text-gray-800 transition hover:text-violet-600 sm:flex"
             >
               <UserRound size={23} />
               <span className="text-xs font-semibold">
-                Login
-                <br />
-                Sign Up
+
+{user.isLoggedIn? user.user.name : <>Login <br/> Sign Up </>}
+
+  
               </span>
             </Link>
 
@@ -162,7 +223,7 @@ export default function Header() {
         </div>
       </div>
 
-    
+
       <nav className="border-b border-gray-100">
         <div className="mx-auto flex max-w-7xl items-center gap-7 overflow-x-auto px-4 py-3 lg:px-6">
 
