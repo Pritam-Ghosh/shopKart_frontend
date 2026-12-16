@@ -7,37 +7,50 @@ import {
   trendingProducts,
   topRatedProducts,
 } from "../data/banners";
+import { api, ENDPOINT } from '@/lib/api'
 
-function page() {
+
+
+
+async function page() {
+  let categories = []
+
+  try {
+    const response = await api.get(ENDPOINT.getAllCategory)
+    categories = response.data.category || []
+  } catch (err) {
+    console.error("Category API Error:", error.message);
+  }
   return (
     <>
       <HeroSection />
 
-      <CategoryList />
+
+      <CategoryList fetcher={categories} />
 
 
-<ProductSlider
-  heading="Trending Products"
-  subtitle="Discover products everyone is loving"
-  products={trendingProducts}
-/>
+      <ProductSlider
+        heading="Trending Products"
+        subtitle="Discover products everyone is loving"
+        products={trendingProducts}
+      />
       <PromoBanner />
 
-<ProductSlider
-  heading="Top Rated Products"
-  subtitle="Products loved by our customers"
-  products={topRatedProducts}
-/>
-<ProductSlider
-  heading="Top Rated Products"
-  subtitle="Products loved by our customers"
-  products={topRatedProducts}
-/>
-<ProductSlider
-  heading="Top Rated Products"
-  subtitle="Products loved by our customers"
-  products={topRatedProducts}
-/>
+      <ProductSlider
+        heading="Top Rated Products"
+        subtitle="Products loved by our customers"
+        products={topRatedProducts}
+      />
+      <ProductSlider
+        heading="Top Rated Products"
+        subtitle="Products loved by our customers"
+        products={topRatedProducts}
+      />
+      <ProductSlider
+        heading="Top Rated Products"
+        subtitle="Products loved by our customers"
+        products={topRatedProducts}
+      />
 
     </>
   )

@@ -1,50 +1,9 @@
 
 import Link from "next/link";
 
-const categories = [
-  {
-    name: "Fashion",
-    slug: "fashion",
-    bg: "bg-pink-50",
-  },
-  {
-    name: "Electronics",
-    slug: "electronics",
-    bg: "bg-blue-50",
-  },
-  {
-    name: "Mobiles",
-    slug: "mobiles",
-    bg: "bg-purple-50",
-  },
-  {
-    name: "Laptops",
-    slug: "laptops",
-    bg: "bg-indigo-50",
-  },
-  {
-    name: "Home & Living",
-    slug: "home-living",
-    bg: "bg-amber-50",
-  },
-  {
-    name: "Beauty",
-    slug: "beauty",
-    bg: "bg-rose-50",
-  },
-  {
-    name: "Sports",
-    slug: "sports",
-    bg: "bg-green-50",
-  },
-  {
-    name: "Books",
-    slug: "books",
-    bg: "bg-orange-50",
-  },
-];
 
-export default function CategoryList() {
+
+export default function CategoryList({ fetcher = categories }) {
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-10 lg:px-6">
       <div className="mb-6 flex items-center justify-between gap-4">
@@ -66,7 +25,7 @@ export default function CategoryList() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-8">
-        {categories.map((category) => (
+   {fetcher.map((category) => (
           <Link
             key={category.slug}
             href={`/categories/${category.slug}`}
